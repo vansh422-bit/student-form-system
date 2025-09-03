@@ -1,0 +1,304 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Enrollment and Admin Portal with Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+      transition: transform 0.3s ease;
+    }
+    .container:hover {
+      transform: translateY(-5px);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ee5a24 0%, #ff6b6b 100%);
+      transform: scale(1.05);
+    }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      margin: 10px;
+    }
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+    .select-field {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px;
+      width: 100%;
+      margin-top: 5px;
+      transition: border-color 0.3s ease;
+    }
+    .select-field:focus {
+      border-color: #ff6b6b;
+      outline: none;
+    }
+    .input-field {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px;
+      width: 100%;
+      margin-top: 5px;
+      transition: border-color 0.3s ease;
+    }
+    .input-field:focus {
+      border-color: #ff6b6b;
+      outline: none;
+    }
+    .label-field {
+      font-weight: 600;
+      color: #333;
+      margin-top: 20px;
+    }
+    .hidden {
+      display: none;
+    }
+    .submission-item {
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border-left: 5px solid #ff6b6b;
+    }
+    .error-msg {
+      color: #dc2626;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Navigation Buttons -->
+    <div class="text-center mb-8">
+      <button class="btn-secondary" onclick="showSection('student')">Student Enrollment</button>
+      <button class="btn-secondary" onclick="handleAdminButton()">Admin Portal</button>
+    </div>
+
+    <!-- Student Form Section -->
+    <div id="student-section">
+      <h1 class="text-3xl font-bold text-center text-gray-800 mb-8">Student Enrollment Form</h1>
+      <form id="studentForm">
+        <label class="label-field block" for="fullName">Full Name</label>
+        <input class="input-field" type="text" id="fullName" name="fullName" required />
+
+        <label class="label-field block" for="email">Email Address</label>
+        <input class="input-field" type="email" id="email" name="email" required />
+
+        <label class="label-field block" for="phone">Phone Number</label>
+        <input class="input-field" type="tel" id="phone" name="phone" required />
+
+        <label class="label-field block" for="dob">Date of Birth</label>
+        <input class="input-field" type="date" id="dob" name="dob" required />
+
+        <label class="label-field block" for="course">Select Course</label>
+        <select class="select-field" id="course" name="course" required>
+          <option value="">-- Choose a Course --</option>
+          <option value="BSC IT">BSC IT</option>
+          <option value="BCA">BCA</option>
+          <option value="MCA">MCA</option>
+          
+        </select>
+
+        <label class="label-field block" for="teacher">Select Teacher</label>
+        <select class="select-field" id="teacher" name="teacher" required>
+          <option value="">-- First, select a course --</option>
+        </select>
+
+        <label class="label-field block" for="comments">Comments (Optional)</label>
+        <textarea class="input-field" id="comments" name="comments" rows="3"></textarea>
+
+        <button type="submit" class="btn-primary mt-8">Enroll Now</button>
+      </form>
+    </div>
+
+    <!-- Admin Login Section -->
+    <div id="admin-login-section" class="hidden">
+      <h1 class="text-3xl font-bold text-center text-gray-800 mb-8">Admin Login</h1>
+      <form id="adminLoginForm">
+        <label class="label-field block" for="adminUsername">Username</label>
+        <input class="input-field" type="text" id="adminUsername" name="adminUsername" required />
+
+        <label class="label-field block" for="adminPassword">Password</label>
+        <input class="input-field" type="password" id="adminPassword" name="adminPassword" required />
+
+        <p id="loginError" class="error-msg hidden">Invalid username or password.</p>
+
+        <button type="submit" class="btn-primary mt-8">Login</button>
+      </form>
+    </div>
+
+    <!-- Admin Portal Section -->
+    <div id="admin-section" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">Admin Portal</h1>
+        <button class="btn-secondary w-auto" onclick="logoutAdmin()">Logout</button>
+      </div>
+      <h2 class="text-xl font-semibold text-gray-700 mb-4">Submitted Enrollments</h2>
+      <div id="submissions-list">
+        <!-- Submissions will be populated here -->
+        <p class="text-gray-500">No submissions yet.</p>
+      </div>
+      <button class="btn-primary mt-4" onclick="loadSubmissions()">Refresh Submissions</button>
+    </div>
+  </div>
+
+  <script>
+    // Hardcoded admin credentials (for demo only)
+    const ADMIN_USERNAME = 'admin';
+    const ADMIN_PASSWORD = 'admin123';
+
+    // Track admin login state
+    let isAdminLoggedIn = false;
+
+    // Sample data for courses and teachers
+    const teachersByCourse = {
+      'BSC IT': ['Tejas Chauhan', 'Niraj Sheth', 'Vinod Kumar Pal', 'Riddhi Joshi'],
+      'MCA': ['Tejas Chauhan', 'Niraj Sheth', 'Vinod Kumar Pal', 'Riddhi Joshi'],
+      'BCA': ['Tejas Chauhan', 'Niraj Sheth', 'Vinod Kumar Pal', 'Riddhi Joshi'],
+    };
+
+    // Populate teacher dropdown based on selected course
+    document.getElementById('course').addEventListener('change', function () {
+      const courseSelect = this.value;
+      const teacherSelect = document.getElementById('teacher');
+      teacherSelect.innerHTML = '<option value="">-- Choose a Teacher --</option>';
+
+      if (courseSelect && teachersByCourse[courseSelect]) {
+        teachersByCourse[courseSelect].forEach((teacher) => {
+          const option = document.createElement('option');
+          option.value = teacher.toLowerCase().replace(/\s+/g, '');
+          option.textContent = teacher;
+          teacherSelect.appendChild(option);
+        });
+      }
+    });
+
+    // Handle student form submission
+    document.getElementById('studentForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData);
+      data.timestamp = new Date().toISOString();
+
+      // Store in localStorage
+      let submissions = JSON.parse(localStorage.getItem('enrollments')) || [];
+      submissions.push(data);
+      localStorage.setItem('enrollments', JSON.stringify(submissions));
+
+      alert('Thank you for enrolling! Your form has been submitted successfully.');
+      this.reset(); // Reset form
+    });
+
+    // Show/hide sections
+    function showSection(section) {
+      document.getElementById('student-section').classList.add('hidden');
+      document.getElementById('admin-section').classList.add('hidden');
+      document.getElementById('admin-login-section').classList.add('hidden');
+      document.getElementById(`${section}-section`).classList.remove('hidden');
+      if (section === 'admin') loadSubmissions();
+    }
+
+    // Handle Admin Portal button click
+    function handleAdminButton() {
+      if (isAdminLoggedIn) {
+        showSection('admin');
+      } else {
+        showSection('admin-login');
+        clearLoginForm();
+      }
+    }
+
+    // Clear login form and error message
+    function clearLoginForm() {
+      document.getElementById('adminLoginForm').reset();
+      document.getElementById('loginError').classList.add('hidden');
+    }
+
+    // Handle admin login form submission
+    document.getElementById('adminLoginForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const username = document.getElementById('adminUsername').value.trim();
+      const password = document.getElementById('adminPassword').value;
+
+      if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        showSection('admin');
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
+
+    // Load submissions for admin
+    function loadSubmissions() {
+      const submissionsList = document.getElementById('submissions-list');
+      let submissions = JSON.parse(localStorage.getItem('enrollments')) || [];
+      submissionsList.innerHTML = '';
+      if (submissions.length === 0) {
+        submissionsList.innerHTML = '<p class="text-gray-500">No submissions yet.</p>';
+        return;
+      }
+      submissions.forEach((submission, index) => {
+        const item = document.createElement('div');
+        item.className = 'submission-item';
+        item.innerHTML = `
+          <strong>${submission.fullName}</strong><br>
+          Course: ${submission.course}<br>
+          Teacher: ${submission.teacher}<br>
+          Email: ${submission.email}<br>
+          Phone: ${submission.phone}<br>
+          DOB: ${submission.dob}<br>
+          Comments: ${submission.comments || 'None'}<br>
+          Submitted: ${new Date(submission.timestamp).toLocaleString()}
+        `;
+        submissionsList.appendChild(item);
+      });
+    }
+
+    // Logout admin
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      alert('You have been logged out.');
+      showSection('student');
+    }
+
+    // Initialize default view
+    showSection('student');
+  </script>
+</body>
+</html>
